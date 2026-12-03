@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-pipeline.local/schemas/iot_sensor/v2.0.0.json",
+  "title": "IoTSensorEvent",
+  "version": "2.0.0",
+  "description": "Backward-compatible IoT telemetry schema adding geolocation and air quality metrics",
+  "type": "object",
+  "required": ["device_id", "timestamp", "temperature", "humidity"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": -100.0,
+      "maximum": 200.0
+    },
+    "humidity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    "location": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string",
+      "enum": ["C", "F"],
+      "default": "C"
+    },
+    "battery_pct": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    "firmware_version": {
+      "type": "string"
+    },
+    "pressure_hpa": {
+      "type": "number",
+      "minimum": 300.0,
+      "maximum": 1100.0
+    },
+    "signal_strength_dbm": {
+      "type": "integer",
+      "minimum": -120,
+      "maximum": 0
+    },
+    "air_quality_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "idle", "maintenance"],
+      "default": "active"
+    },
+    "latitude": {
+      "type": "number",
+      "minimum": -90.0,
+      "maximum": 90.0
+    },
+    "longitude": {
+      "type": "number",
+      "minimum": -180.0,
+      "maximum": 180.0
+    }
+  }
+}

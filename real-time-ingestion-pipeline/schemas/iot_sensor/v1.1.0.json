@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-pipeline.local/schemas/iot_sensor/v1.1.0.json",
+  "title": "IoTSensorEvent",
+  "version": "1.1.0",
+  "description": "Backward-compatible IoT telemetry schema adding device health and pressure fields",
+  "type": "object",
+  "required": ["device_id", "timestamp", "temperature", "humidity"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Optional explicit schema version tag"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": -100.0,
+      "maximum": 200.0
+    },
+    "humidity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    "location": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string",
+      "enum": ["C", "F"],
+      "default": "C"
+    },
+    "battery_pct": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "description": "Remaining battery percentage"
+    },
+    "firmware_version": {
+      "type": "string",
+      "description": "Device firmware version"
+    },
+    "pressure_hpa": {
+      "type": "number",
+      "minimum": 300.0,
+      "maximum": 1100.0,
+      "description": "Barometric pressure in hPa"
+    },
+    "signal_strength_dbm": {
+      "type": "integer",
+      "minimum": -120,
+      "maximum": 0,
+      "description": "Wireless RSSI signal strength in dBm"
+    }
+  }
+}

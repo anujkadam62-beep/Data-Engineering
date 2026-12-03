@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iot-ingestion-pipeline"
+version = "1.0.0"
+description = "Real-time IoT ingestion pipeline with schema drift handling"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "confluent-kafka>=2.8.0,<3.0.0",
+    "duckdb>=1.2.0,<3.0.0",
+    "jsonschema>=4.20.0,<5.0.0",
+    "prometheus-client>=0.20.0,<1.0.0",
+    "psycopg[binary]>=3.2.0,<4.0.0",
+    "python-dateutil>=2.9.0,<3.0.0",
+    "python-json-logger>=3.0.0,<5.0.0",
+    "PyYAML>=6.0.0,<7.0.0",
+]
+
+[project.scripts]
+iot-pipeline = "iot_pipeline.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v"

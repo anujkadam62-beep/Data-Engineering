@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-pipeline.local/schemas/iot_sensor/v1.0.0.json",
+  "title": "IoTSensorEvent",
+  "version": "1.0.0",
+  "description": "Base IoT sensor telemetry schema v1.0.0",
+  "type": "object",
+  "required": ["device_id", "timestamp", "temperature", "humidity"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Optional explicit schema version tag"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Unique identifier of the IoT sensor device"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC event timestamp"
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": -100.0,
+      "maximum": 200.0,
+      "description": "Ambient temperature reading"
+    },
+    "humidity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "description": "Relative humidity percentage"
+    },
+    "location": {
+      "type": "string",
+      "description": "Physical zone or facility name"
+    },
+    "unit": {
+      "type": "string",
+      "enum": ["C", "F"],
+      "default": "C",
+      "description": "Temperature unit (C or F)"
+    }
+  }
+}

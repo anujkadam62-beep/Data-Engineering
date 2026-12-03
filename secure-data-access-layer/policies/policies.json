@@ -1,0 +1,331 @@
+{
+  "version": "1.0",
+  "combining_algorithm": "deny-overrides-with-default-deny",
+  "policies": [
+    {
+      "policy_id": "DENY_INACTIVE_USER",
+      "description": "Deny access when subject account status is not ACTIVE.",
+      "effect": "DENY",
+      "priority": 10,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "subject.user_status",
+          "operator": "not_equals",
+          "value": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "policy_id": "DENY_INSECURE_CONNECTION",
+      "description": "Deny access over unencrypted or insecure connections.",
+      "effect": "DENY",
+      "priority": 20,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "environment.secure_connection",
+          "operator": "not_equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "policy_id": "DENY_CROSS_TENANT_ACCESS",
+      "description": "Enforce strict multi-tenant isolation; deny cross-tenant access.",
+      "effect": "DENY",
+      "priority": 30,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "subject.tenant_id",
+          "operator": "not_equals",
+          "value": {"attr": "resource.tenant_id"}
+        }
+      ]
+    },
+    {
+      "policy_id": "DENY_SUBJECT_REGION_UNAUTHORIZED",
+      "description": "Deny access when request_region is outside subject's allowed_regions.",
+      "effect": "DENY",
+      "priority": 40,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "subject.allowed_regions",
+          "operator": "not_contains",
+          "value": {"attr": "environment.request_region"}
+        }
+      ]
+    },
+    {
+      "policy_id": "DENY_RESOURCE_REGION_MISMATCH",
+      "description": "Deny access when request_region does not match resource residency region.",
+      "effect": "DENY",
+      "priority": 45,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "environment.request_region",
+          "operator": "not_equals",
+          "value": {"attr": "resource.region"}
+        }
+      ]
+    },
+    {
+      "policy_id": "DENY_INSUFFICIENT_CLEARANCE",
+      "description": "Deny access when subject clearance_level is below resource data_classification.",
+      "effect": "DENY",
+      "priority": 50,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "subject.clearance_level",
+          "operator": "clearance_lt",
+          "value": {"attr": "resource.data_classification"}
+        }
+      ]
+    },
+    {
+      "policy_id": "DENY_UNSUPPORTED_RESOURCE_ACTION",
+      "description": "Deny operations not permitted by the target resource's allowed_actions.",
+      "effect": "DENY",
+      "priority": 55,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "resource.allowed_actions",
+          "operator": "not_contains",
+          "value": {"attr": "action"}
+        }
+      ]
+    },
+    {
+      "policy_id": "DENY_OUTSIDE_OPERATING_HOURS",
+      "description": "Deny access requests outside approved operating window (06:00-22:00).",
+      "effect": "DENY",
+      "priority": 60,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "environment.request_time",
+          "operator": "not_time_between",
+          "value": ["06:00", "22:00"]
+        }
+      ]
+    },
+    {
+      "policy_id": "DENY_UNTRUSTED_IP",
+      "description": "Deny access originating outside approved corporate, VPN, or partner IP ranges.",
+      "effect": "DENY",
+      "priority": 65,
+      "actions": ["*"],
+      "conditions": [
+        {
+          "attribute": "environment.source_ip",
+          "operator": "ip_not_in_cidr",
+          "value": [
+            "10.0.0.0/8",
+            "172.16.0.0/12",
+            "192.168.0.0/16",
+            "127.0.0.0/8",
+            "203.0.113.0/24"
+          ]
+        }
+      ]
+    },
+    {
+      "policy_id": "ALLOW_ANALYTICS_INTERNAL_READ",
+      "description": "Allow active Analytics subjects to READ PUBLIC or INTERNAL resources within their own tenant and region.",
+      "effect": "ALLOW",
+      "priority": 100,
+      "actions": ["READ"],
+      "conditions": [
+        {
+          "attribute": "subject.user_status",
+          "operator": "equals",
+          "value": "ACTIVE"
+        },
+        {
+          "attribute": "subject.department",
+          "operator": "equals",
+          "value": "Analytics"
+        },
+        {
+          "attribute": "subject.tenant_id",
+          "operator": "equals",
+          "value": {"attr": "resource.tenant_id"}
+        },
+        {
+          "attribute": "subject.clearance_level",
+          "operator": "clearance_gte",
+          "value": {"attr": "resource.data_classification"}
+        },
+        {
+          "attribute": "resource.data_classification",
+          "operator": "in",
+          "value": ["PUBLIC", "INTERNAL"]
+        },
+        {
+          "attribute": "subject.allowed_regions",
+          "operator": "contains",
+          "value": {"attr": "environment.request_region"}
+        },
+        {
+          "attribute": "environment.request_region",
+          "operator": "equals",
+          "value": {"attr": "resource.region"}
+        },
+        {
+          "attribute": "environment.secure_connection",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "attribute": "environment.request_time",
+          "operator": "time_between",
+          "value": ["06:00", "22:00"]
+        },
+        {
+          "attribute": "environment.source_ip",
+          "operator": "ip_in_cidr",
+          "value": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"]
+        },
+        {
+          "attribute": "resource.allowed_actions",
+          "operator": "contains",
+          "value": {"attr": "action"}
+        }
+      ]
+    },
+    {
+      "policy_id": "ALLOW_IT_ADMIN_OPERATIONS",
+      "description": "Allow active IT administrators to perform permitted actions on same-tenant resources within their clearance and region.",
+      "effect": "ALLOW",
+      "priority": 110,
+      "actions": ["READ", "WRITE", "UPDATE", "DELETE"],
+      "conditions": [
+        {
+          "attribute": "subject.user_status",
+          "operator": "equals",
+          "value": "ACTIVE"
+        },
+        {
+          "attribute": "subject.department",
+          "operator": "equals",
+          "value": "IT"
+        },
+        {
+          "attribute": "subject.tenant_id",
+          "operator": "equals",
+          "value": {"attr": "resource.tenant_id"}
+        },
+        {
+          "attribute": "subject.clearance_level",
+          "operator": "clearance_gte",
+          "value": {"attr": "resource.data_classification"}
+        },
+        {
+          "attribute": "subject.allowed_regions",
+          "operator": "contains",
+          "value": {"attr": "environment.request_region"}
+        },
+        {
+          "attribute": "environment.request_region",
+          "operator": "equals",
+          "value": {"attr": "resource.region"}
+        },
+        {
+          "attribute": "environment.secure_connection",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "attribute": "environment.request_time",
+          "operator": "time_between",
+          "value": ["06:00", "22:00"]
+        },
+        {
+          "attribute": "environment.source_ip",
+          "operator": "ip_in_cidr",
+          "value": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"]
+        },
+        {
+          "attribute": "resource.allowed_actions",
+          "operator": "contains",
+          "value": {"attr": "action"}
+        }
+      ]
+    },
+    {
+      "policy_id": "ALLOW_EXTERNAL_PUBLIC_READ",
+      "description": "Allow active External partners to READ PUBLIC resources belonging to their own tenant.",
+      "effect": "ALLOW",
+      "priority": 120,
+      "actions": ["READ"],
+      "conditions": [
+        {
+          "attribute": "subject.user_status",
+          "operator": "equals",
+          "value": "ACTIVE"
+        },
+        {
+          "attribute": "subject.department",
+          "operator": "equals",
+          "value": "External"
+        },
+        {
+          "attribute": "subject.tenant_id",
+          "operator": "equals",
+          "value": {"attr": "resource.tenant_id"}
+        },
+        {
+          "attribute": "resource.data_classification",
+          "operator": "equals",
+          "value": "PUBLIC"
+        },
+        {
+          "attribute": "subject.clearance_level",
+          "operator": "clearance_gte",
+          "value": {"attr": "resource.data_classification"}
+        },
+        {
+          "attribute": "subject.allowed_regions",
+          "operator": "contains",
+          "value": {"attr": "environment.request_region"}
+        },
+        {
+          "attribute": "environment.request_region",
+          "operator": "equals",
+          "value": {"attr": "resource.region"}
+        },
+        {
+          "attribute": "environment.secure_connection",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "attribute": "environment.request_time",
+          "operator": "time_between",
+          "value": ["06:00", "22:00"]
+        },
+        {
+          "attribute": "environment.source_ip",
+          "operator": "ip_in_cidr",
+          "value": [
+            "10.0.0.0/8",
+            "172.16.0.0/12",
+            "192.168.0.0/16",
+            "127.0.0.0/8",
+            "203.0.113.0/24"
+          ]
+        },
+        {
+          "attribute": "resource.allowed_actions",
+          "operator": "contains",
+          "value": {"attr": "action"}
+        }
+      ]
+    }
+  ]
+}

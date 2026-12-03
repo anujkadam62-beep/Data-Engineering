@@ -1,0 +1,36 @@
+kafka:
+  bootstrap_servers: "127.0.0.1:9092"
+  input_topic: "iot-sensor-events"
+  dlq_topic: "iot-sensor-dlq"
+  group_id: "iot-schema-drift-consumer-group"
+  auto_offset_reset: "earliest"
+  poll_timeout_seconds: 0.5
+
+schema:
+  registry_dir: "schemas/iot_sensor"
+  default_version: "1.0.0"
+  compatibility_mode: "BACKWARD"  # BACKWARD, FORWARD, FULL, NONE
+  auto_evolve_compatible: true
+  allow_type_coercion: true
+  reload_interval_seconds: 2.0
+
+processing:
+  batch_size: 25
+  batch_timeout_seconds: 1.0
+  max_retries: 3
+  retry_backoff_seconds: 0.5
+
+warehouse:
+  backend: "duckdb"  # duckdb or postgres
+  duckdb_path: "data/warehouse/iot_lakehouse.duckdb"
+  parquet_export_dir: "data/lakehouse/parquet"
+  enable_parquet_snapshot: false
+  postgres_dsn: "postgresql://iot_user:iot_pass@localhost:5432/iot_warehouse"
+  table_name: "iot_sensor_events"
+
+monitoring:
+  log_level: "INFO"
+  log_file: "logs/pipeline.log"
+  alerts_file: "logs/alerts.log"
+  metrics_file: "logs/metrics.json"
+  metrics_http_port: 0  # Set > 0 (e.g. 9108) to expose Prometheus /metrics HTTP endpoint
